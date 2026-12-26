@@ -4,6 +4,7 @@
 set -u
 
 TMP="/tmp/macos-apps-$$"
+UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 mkdir -p "$TMP"
 cleanup() {
   if [ -d "$TMP/mnt" ]; then hdiutil detach "$TMP/mnt" >/dev/null 2>&1; fi
@@ -24,7 +25,7 @@ install_dmg() {
   echo "==> [$name] 下载中..."
   dmg="$TMP/$name.dmg"
   mnt="$TMP/mnt"
-  if ! curl -fL --retry 3 --connect-timeout 20 -o "$dmg" "$url"; then
+  if ! curl -A "$UA" -fL --retry 3 --connect-timeout 20 -o "$dmg" "$url"; then
     echo "[失败] $name 下载失败"
     return 1
   fi
@@ -57,7 +58,7 @@ install_dmg() {
   echo "[完成] $name -> $dest"
 }
 
-install_dmg "QQ" "https://qqdl.gtimg.cn/qqfile/QQNT/9.9.33/release/126b7ce6/QQ_7.0.0_260812_01.dmg" "QQ.app"
+install_dmg "QQ" "https://qqdl.gtimg.cn/qqfile/QQNTV2/9.9.38/release/0c113845/QQ_7.0.6_261216_01.dmg" "QQ.app"
 install_dmg "微信" "https://dldir1.qq.com/weixin/Universal/Mac/xWeChatMac_universal_4.2.2.13_270861.dmg" "WeChat.app"
 install_dmg "网易云音乐" "https://d1.music.126.net/dmusic/NeteaseCloudMusic_Music_official_3.1.15.3480_arm64.dmg" "NeteaseMusic.app"
 install_dmg "QQ音乐" "https://c.y.qq.com/cgi-bin/file_redirect.fcg?bid=dldir&file=ecosfile%2Fmusic_clntupate%2Fmac%2Fother%2FQQMusicMac11.12.0Build01.dmg&sign=1-0c58d5cc333cbb8768a0b6329cf28434a3ea19671274a416d1f3e64a8f27d73f-6b24d923" "QQMusic.app"
@@ -72,7 +73,7 @@ else
   echo ""
   echo "==> [搜狗输入法] 下载并解压到 ~/Library/Input Methods ..."
   sogou_zip="$TMP/sogou_mac_625e.zip"
-  curl -fL --retry 3 --connect-timeout 20 -o "$sogou_zip" "https://ime.gtimg.com/pc/sogou_mac_625e.zip" || echo "[失败] 搜狗输入法下载失败"
+  curl -A "$UA" -fL --retry 3 --connect-timeout 20 -o "$sogou_zip" "https://ime.gtimg.com/pc/sogou_mac_625e.zip" || echo "[失败] 搜狗输入法下载失败"
   if [ -s "$sogou_zip" ]; then
     mkdir -p "$TMP/sogou_ext" "$HOME/Library/Input Methods"
     unzip -q -o "$sogou_zip" -d "$TMP/sogou_ext" 2>/dev/null
